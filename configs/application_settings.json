@@ -1,0 +1,36 @@
+{
+  "application_name": "Adaptive SLM-PEFT Advisor",
+  "version": "1.0.0",
+  "dataset": "SST-2",
+  "task": "Binary sentiment classification",
+  "benchmark_gpu": "NVIDIA Tesla T4",
+  "default_priority": "balanced",
+  "default_vram_gib": 8.0,
+  "default_minimum_f1": 0.9,
+  "memory_safety_margin": 0.15,
+  "training_candidates": 16,
+  "deployment_candidates": 12,
+  "gpu_execution_verified": false,
+  "priorities": {
+    "balanced": {
+      "quality": 0.6,
+      "speed": 0.2,
+      "memory": 0.2
+    },
+    "performance": {
+      "quality": 0.8,
+      "speed": 0.1,
+      "memory": 0.1
+    },
+    "speed": {
+      "quality": 0.3,
+      "speed": 0.5,
+      "memory": 0.2
+    },
+    "memory": {
+      "quality": 0.3,
+      "speed": 0.2,
+      "memory": 0.5
+    }
+  }
+}

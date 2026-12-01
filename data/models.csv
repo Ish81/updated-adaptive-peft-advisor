@@ -1,0 +1,5 @@
+model_id,model_name,hf_repository,model_family,nominal_parameters_billion,task,dataset,benchmark_gpu
+qwen2_5_1_5b,Qwen2.5-1.5B,Qwen/Qwen2.5-1.5B,Qwen,1.5,binary_sentiment_classification,SST-2,NVIDIA Tesla T4
+qwen2_5_3b,Qwen2.5-3B,Qwen/Qwen2.5-3B,Qwen,3.0,binary_sentiment_classification,SST-2,NVIDIA Tesla T4
+llama_3_2_3b,Llama 3.2 3B,meta-llama/Llama-3.2-3B,Llama,3.0,binary_sentiment_classification,SST-2,NVIDIA Tesla T4
+gemma_3_1b,Gemma 3 1B,google/gemma-3-1b-it,Gemma,1.0,binary_sentiment_classification,SST-2,NVIDIA Tesla T4

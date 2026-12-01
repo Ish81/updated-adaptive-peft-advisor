@@ -1,0 +1,15 @@
+{
+    "ranking_f1": "Validation binary F1, positive label 1",
+    "ranking_accuracy": "Validation classification accuracy",
+    "quality_score": "0.7 * F1 + 0.3 * accuracy",
+    "measured_vram_gib": "Measured peak PyTorch allocated GPU memory",
+    "estimated_vram_gib": "Measured peak allocated memory multiplied by 1.15",
+    "training_speed_metric": "Total training duration in seconds",
+    "deployment_speed_metric": "Mean inference latency in milliseconds per sample",
+    "heldout_f1": "Independent assessment; excluded from ranking",
+    "benchmark_gpu": "NVIDIA Tesla T4",
+    "deployment_batch_size": 1,
+    "heldout_evaluation_batch_size": 8,
+    "max_length": 128,
+    "memory_estimate_limitation": "Safety margin is heuristic and does not guarantee total device memory feasibility."
+}

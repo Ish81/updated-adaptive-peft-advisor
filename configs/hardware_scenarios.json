@@ -1,0 +1,79 @@
+[
+    {
+        "source": "manual",
+        "execution_target": "gpu",
+        "gpu_name": "Low-memory GPU",
+        "total_vram_gib": 2.0,
+        "available_vram_gib": 2.0,
+        "available_ram_gib": null,
+        "logical_cpus": null,
+        "hardware_verified": false,
+        "benchmark_gpu": "NVIDIA Tesla T4"
+    },
+    {
+        "source": "manual",
+        "execution_target": "gpu",
+        "gpu_name": "Entry-level GPU",
+        "total_vram_gib": 4.0,
+        "available_vram_gib": 4.0,
+        "available_ram_gib": null,
+        "logical_cpus": null,
+        "hardware_verified": false,
+        "benchmark_gpu": "NVIDIA Tesla T4"
+    },
+    {
+        "source": "manual",
+        "execution_target": "gpu",
+        "gpu_name": "Mid-range GPU",
+        "total_vram_gib": 8.0,
+        "available_vram_gib": 8.0,
+        "available_ram_gib": null,
+        "logical_cpus": null,
+        "hardware_verified": false,
+        "benchmark_gpu": "NVIDIA Tesla T4"
+    },
+    {
+        "source": "manual",
+        "execution_target": "gpu",
+        "gpu_name": "Tesla T4",
+        "total_vram_gib": 14.56,
+        "available_vram_gib": 14.0,
+        "available_ram_gib": null,
+        "logical_cpus": null,
+        "hardware_verified": false,
+        "benchmark_gpu": "NVIDIA Tesla T4"
+    },
+    {
+        "source": "manual",
+        "execution_target": "gpu",
+        "gpu_name": "NVIDIA L40S-24Q",
+        "total_vram_gib": 24.0,
+        "available_vram_gib": 23.0,
+        "available_ram_gib": null,
+        "logical_cpus": 64,
+        "hardware_verified": false,
+        "benchmark_gpu": "NVIDIA Tesla T4"
+    },
+    {
+        "source": "manual",
+        "execution_target": "gpu",
+        "gpu_name": "NVIDIA A100",
+        "total_vram_gib": 40.0,
+        "available_vram_gib": 39.0,
+        "available_ram_gib": null,
+        "logical_cpus": null,
+        "hardware_verified": false,
+        "benchmark_gpu": "NVIDIA Tesla T4"
+    },
+    {
+        "source": "manual",
+        "execution_target": "cpu",
+        "gpu_name": "CPU only",
+        "total_vram_gib": 0.0,
+        "available_vram_gib": 0.0,
+        "available_ram_gib": null,
+        "logical_cpus": null,
+        "hardware_verified": false,
+        "benchmark_gpu": "NVIDIA Tesla T4"
+    }
+]

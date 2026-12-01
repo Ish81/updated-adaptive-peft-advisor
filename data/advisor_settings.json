@@ -1,0 +1,79 @@
+{
+    "project": "Adaptive SLM-PEFT Deployment Advisor",
+    "version": "1.0",
+    "benchmark_records": 18,
+    "week2_records": 14,
+    "week3_records": 4,
+    "memory_safety_margin": 0.15,
+    "quality_metric": {
+        "f1_weight": 0.7,
+        "accuracy_weight": 0.3
+    },
+    "priority_weights": {
+        "balanced": {
+            "quality": 0.6,
+            "speed": 0.2,
+            "memory": 0.2
+        },
+        "performance": {
+            "quality": 0.8,
+            "speed": 0.1,
+            "memory": 0.1
+        },
+        "speed": {
+            "quality": 0.3,
+            "speed": 0.5,
+            "memory": 0.2
+        },
+        "memory": {
+            "quality": 0.3,
+            "speed": 0.2,
+            "memory": 0.5
+        }
+    },
+    "selected_week3_lora_configuration": {
+        "method": "LoRA",
+        "rank": 4,
+        "alpha": 8,
+        "dropout": 0.1,
+        "learning_rate": 0.0005,
+        "epochs": 3,
+        "effective_batch_size": 16,
+        "max_length": 128
+    },
+    "limitations": [
+        "Recommendations are based on measured SST-2 experiments.",
+        "Week 2 and Week 3 benchmark configurations differ.",
+        "VRAM estimate uses measured peak allocated memory plus 15%.",
+        "Measured memory is not a guaranteed deployment requirement.",
+        "Single-seed validation results are not statistical guarantees.",
+        "The benchmark does not establish performance on other datasets or tasks."
+    ],
+    "knowledge_base_version": "2.0",
+    "benchmark_scope": {
+        "models": 4,
+        "core_configurations": 18,
+        "peft_candidates": 16,
+        "baseline_configurations": 2,
+        "dataset": "SST-2",
+        "benchmark_gpu": "NVIDIA Tesla T4",
+        "training_samples": 5000,
+        "validation_samples": 872,
+        "heldout_samples": 6710
+    },
+    "selection_policy": {
+        "use_validation_metrics": true,
+        "use_heldout_metrics_for_ranking": false,
+        "separate_training_and_deployment": true,
+        "allow_unmeasured_combinations": false,
+        "allow_missing_resource_estimates": false,
+        "exclude_baselines_from_peft_recommendations": true
+    },
+    "scoring_formula_status": {
+        "quality_weights": "recovered",
+        "priority_weights": "recovered",
+        "memory_safety_margin": "recovered",
+        "speed_normalization": "pending_verification",
+        "memory_normalization": "pending_verification"
+    }
+}

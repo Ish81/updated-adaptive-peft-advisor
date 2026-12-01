@@ -1,0 +1,39 @@
+{
+    "version": "2.0",
+    "training": {
+        "reference_records": 18,
+        "recommendable_candidates": 16,
+        "quality": {
+            "min": 0.88420098143802,
+            "max": 0.9661889661966628
+        },
+        "speed": {
+            "min": 946.7499396800996,
+            "max": 10772.756484985352
+        },
+        "memory": {
+            "min": 1.551441669464111,
+            "max": 12.69606876373291
+        },
+        "speed_unit": "seconds"
+    },
+    "deployment": {
+        "reference_records": 12,
+        "recommendable_candidates": 12,
+        "quality": {
+            "min": 0.9300233879638652,
+            "max": 0.9660833934645914
+        },
+        "speed": {
+            "min": 57.74855528211457,
+            "max": 267.73703246329586
+        },
+        "memory": {
+            "min": 2.620418071746826,
+            "max": 8.897736549377441
+        },
+        "speed_unit": "milliseconds_per_sample"
+    },
+    "normalization_policy": "fixed_reference",
+    "heldout_metrics_used": false
+}

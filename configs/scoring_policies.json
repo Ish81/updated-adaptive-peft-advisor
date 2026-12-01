@@ -1,0 +1,97 @@
+{
+    "version": "2.0",
+    "default_policy": "unified",
+    "legacy_training": {
+        "quality_metric": "weighted_f1_accuracy",
+        "speed_metric": "training_time_seconds",
+        "memory_metric": "peak_allocated_vram",
+        "normalization": "fixed_reference",
+        "reference_records": 18,
+        "priority_weights": {
+            "balanced": {
+                "quality": 0.6,
+                "speed": 0.2,
+                "memory": 0.2
+            },
+            "performance": {
+                "quality": 0.8,
+                "speed": 0.1,
+                "memory": 0.1
+            },
+            "speed": {
+                "quality": 0.3,
+                "speed": 0.5,
+                "memory": 0.2
+            },
+            "memory": {
+                "quality": 0.3,
+                "speed": 0.2,
+                "memory": 0.5
+            }
+        }
+    },
+    "legacy_deployment": {
+        "quality_metric": "f1",
+        "speed_metric": "throughput_samples_per_second",
+        "memory_metric": "peak_allocated_vram",
+        "normalization": "scenario_specific",
+        "priority_weights": {
+            "quality": {
+                "quality": 0.7,
+                "speed": 0.2,
+                "memory": 0.1
+            },
+            "balanced": {
+                "quality": 0.4,
+                "speed": 0.3,
+                "memory": 0.3
+            },
+            "memory": {
+                "quality": 0.25,
+                "speed": 0.2,
+                "memory": 0.55
+            }
+        }
+    },
+    "unified": {
+        "quality_metric": "weighted_f1_accuracy",
+        "quality_weights": {
+            "f1": 0.7,
+            "accuracy": 0.3
+        },
+        "speed_metrics": {
+            "training": "training_time_seconds",
+            "deployment": "mean_latency_ms"
+        },
+        "memory_metric": "peak_allocated_vram",
+        "normalization": "fixed_reference",
+        "priority_weights": {
+            "balanced": {
+                "quality": 0.6,
+                "speed": 0.2,
+                "memory": 0.2
+            },
+            "performance": {
+                "quality": 0.8,
+                "speed": 0.1,
+                "memory": 0.1
+            },
+            "speed": {
+                "quality": 0.3,
+                "speed": 0.5,
+                "memory": 0.2
+            },
+            "memory": {
+                "quality": 0.3,
+                "speed": 0.2,
+                "memory": 0.5
+            }
+        },
+        "score_range": [
+            0,
+            100
+        ]
+    },
+    "memory_safety_margin": 0.15,
+    "heldout_metrics_used": false
+}
