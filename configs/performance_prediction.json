@@ -1,0 +1,16 @@
+{
+    "version": "3.0",
+    "reference_gpu": "Tesla T4",
+    "training": {
+        "compute_fraction": 0.65,
+        "memory_fraction": 0.25,
+        "fixed_overhead_fraction": 0.1
+    },
+    "deployment": {
+        "compute_fraction": 0.25,
+        "memory_fraction": 0.6,
+        "fixed_overhead_fraction": 0.15
+    },
+    "prediction_type": "uncalibrated_analytical_estimate",
+    "calibrated": false
+}

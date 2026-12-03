@@ -1,0 +1,11 @@
+gpu_name,architecture,nominal_vram_gb,memory_bandwidth_gbps,fp16_tensor_tflops,specification_status,calibration_status
+Tesla T4,Turing,16,320,65,approximate_reference,reference_gpu
+NVIDIA L4,Ada,24,300,121,approximate_reference,uncalibrated
+NVIDIA L40S,Ada,48,864,362,approximate_reference,uncalibrated
+A100 40 GB,Ampere,40,1555,312,approximate_reference,uncalibrated
+A100 80 GB,Ampere,80,2039,312,approximate_reference,uncalibrated
+H100 80 GB,Hopper,80,3350,989,approximate_reference,uncalibrated
+RTX 3060 12GB,Ampere,12,360,51,approximate_reference,uncalibrated
+RTX 3090,Ampere,24,936,142,approximate_reference,uncalibrated
+RTX 4060,Ada,8,272,60,approximate_reference,uncalibrated
+RTX 4090,Ada,24,1008,330,approximate_reference,uncalibrated

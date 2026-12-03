@@ -75,7 +75,8 @@ class ApplicationBackend:
         allowed_models=None,
         allowed_methods=None,
         allowed_precisions=None,
-        gpu_index=0
+        gpu_index=0,
+        custom_weights=None
     ):
 
         response = self.engine.recommend(
@@ -90,7 +91,8 @@ class ApplicationBackend:
             allowed_precisions=allowed_precisions,
             gpu_index=gpu_index,
             policy="unified",
-            top_k=28
+            top_k=28,
+            custom_weights=custom_weights
         )
 
         explanation = explain_recommendation(response)
@@ -107,6 +109,10 @@ class ApplicationBackend:
             configuration = generate_configuration(
                 response,
                 self.kb
+            )
+
+            configuration["optimization_weights"] = (
+                response["optimization_weights"]
             )
 
             # Normalize bitsandbytes quantization names.

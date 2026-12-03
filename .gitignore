@@ -6,7 +6,6 @@ venv/
 .streamlit/secrets.toml
 *.log
 *.safetensors
-*.pt
-*.pth
 *.bin
+*.pt
 .ipynb_checkpoints/

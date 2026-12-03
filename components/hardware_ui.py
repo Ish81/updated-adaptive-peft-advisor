@@ -4,7 +4,7 @@ import streamlit as st
 
 def render_hardware_inputs(backend):
 
-    st.sidebar.header("Hardware configuration")
+    st.sidebar.subheader("01 · Target hardware")
 
     source = st.sidebar.radio(
         "Hardware source",
@@ -14,6 +14,11 @@ def render_hardware_inputs(backend):
     gpu_index = 0
 
     if source == "Automatic detection":
+
+        st.sidebar.caption(
+            "Detects the application server hardware, "
+            "not the hardware of your browser."
+        )
 
         if (
             "detected_hardware" not in st.session_state
@@ -73,8 +78,14 @@ def render_hardware_inputs(backend):
         "Tesla T4": ("Tesla T4", 14.56, 14.0),
         "NVIDIA L4": ("NVIDIA L4", 24.0, 23.0),
         "L40S-24Q": ("L40S-24Q", 24.0, 23.0),
-        "A100 40 GB": ("A100", 40.0, 39.0),
-        "H100 80 GB": ("H100", 80.0, 79.0)
+        "NVIDIA L40S": ("NVIDIA L40S", 48.0, 47.0),
+        "RTX 3060 12GB": ("RTX 3060 12GB", 12.0, 11.0),
+        "RTX 3090": ("RTX 3090", 24.0, 23.0),
+        "RTX 4060": ("RTX 4060", 8.0, 7.0),
+        "RTX 4090": ("RTX 4090", 24.0, 23.0),
+        "A100 40 GB": ("A100 40 GB", 40.0, 39.0),
+        "A100 80 GB": ("A100 80 GB", 80.0, 79.0),
+        "H100 80 GB": ("H100 80 GB", 80.0, 79.0)
     }
 
     preset = st.sidebar.selectbox(

@@ -41,7 +41,8 @@ def score_candidates(
     priority,
     normalization_reference,
     scoring_policies,
-    policy="unified"
+    policy="unified",
+    custom_weights=None
 ):
 
     if mode not in ["training", "deployment"]:
@@ -65,7 +66,37 @@ def score_candidates(
 
         settings = scoring_policies["unified"]
 
-        weights = settings["priority_weights"]
+        weights = dict(settings["priority_weights"])
+
+        if priority == "custom":
+
+            if custom_weights is None:
+                raise ValueError("Custom weights are required.")
+
+            required = {"quality", "speed", "memory"}
+
+            if set(custom_weights) != required:
+                raise ValueError("Invalid custom weight keys.")
+
+            values = np.array([
+                custom_weights["quality"],
+                custom_weights["speed"],
+                custom_weights["memory"]
+            ], dtype=float)
+
+            if not np.isfinite(values).all():
+                raise ValueError("Weights must be finite.")
+
+            if (values < 0).any() or values.sum() <= 0:
+                raise ValueError(
+                    "Weights must be nonnegative with a positive sum."
+                )
+
+            values = values / values.sum()
+
+            weights["custom"] = dict(
+                zip(["quality", "speed", "memory"], values)
+            )
 
         if priority not in weights:
             raise ValueError("Invalid optimization priority.")

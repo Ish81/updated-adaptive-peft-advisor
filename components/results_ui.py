@@ -10,11 +10,28 @@ def render_recommendation(response):
 
     mode = response["mode"]
 
-    st.subheader("Recommended configuration")
+    with st.container(border=True):
 
-    st.success(
-        f"{rec['model']} | {rec['method']}"
-    )
+        st.caption("RECOMMENDED CONFIGURATION")
+
+        st.header(rec["model"])
+
+        st.write(
+            f"**{rec['method']}**"
+        )
+
+        if mode == "training":
+            st.caption(
+                f"Rank {int(rec['rank'])} · "
+                f"Alpha {int(rec['alpha'])} · "
+                f"Dropout {rec['dropout']}"
+            )
+
+        st.caption(
+            f"Selected from "
+            f"{response['feasible_candidates']} "
+            f"feasible configurations"
+        )
 
     if mode == "deployment":
 
@@ -43,14 +60,22 @@ def render_recommendation(response):
     if mode == "training":
 
         c4.metric(
-            "Benchmark training time",
+            (
+                "Estimated training time"
+                if rec.get("prediction_status") == "analytical_estimate"
+                else "Reference training time"
+            ),
             f"{rec['training_time_minutes']:.2f} min"
         )
 
     else:
 
         c4.metric(
-            "Benchmark mean latency",
+            (
+                "Estimated mean latency"
+                if rec.get("prediction_status") == "analytical_estimate"
+                else "Reference mean latency"
+            ),
             f"{rec['mean_latency_ms']:.2f} ms"
         )
 
@@ -180,16 +205,37 @@ def render_rankings(response):
         "ranking_f1": "Validation F1",
         "estimated_vram_gib": "Estimated VRAM (GiB)",
         "advisor_score": "Advisor score",
-        "training_time_minutes": "Training time (min)",
+        "training_time_minutes": "Scoring time (min)",
         "deployment_format": "Precision",
-        "mean_latency_ms": "Mean latency (ms)"
+        "mean_latency_ms": "Scoring latency (ms)"
     })
 
     table.index = range(1, len(table) + 1)
 
     st.dataframe(
         table,
-        width="stretch"
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Position": st.column_config.NumberColumn(
+                "Rank",
+                format="%d"
+            ),
+            "Advisor score": st.column_config.ProgressColumn(
+                "Advisor score",
+                min_value=0,
+                max_value=100,
+                format="%.2f"
+            ),
+            "Validation F1": st.column_config.NumberColumn(
+                "Validation F1",
+                format="%.4f"
+            ),
+            "Estimated VRAM (GiB)": st.column_config.NumberColumn(
+                "Estimated VRAM (GiB)",
+                format="%.2f"
+            )
+        }
     )
 
     st.download_button(
@@ -241,9 +287,13 @@ def render_alternatives(response):
 
     best = response["recommendation"]
 
-    for alternative in alternatives:
+    alternative_columns = st.columns(len(alternatives))
 
-        with st.container(border=True):
+    for alternative, column in zip(
+        alternatives, alternative_columns
+    ):
+
+        with column, st.container(border=True):
 
             st.markdown(
                 f"**#{alternative['ranking_position']} — "
@@ -259,7 +309,9 @@ def render_alternatives(response):
                     alternative["deployment_format"]
                 )
 
-            c1, c2, c3 = st.columns(3)
+            c1 = st.container()
+            c2 = st.container()
+            c3 = st.container()
 
             c1.metric(
                 "Advisor score",

@@ -6,6 +6,7 @@ from .knowledge_base_loader import KnowledgeBase
 from .hardware_detector import detect_hardware
 from .constraint_filter import filter_candidates
 from .scoring import score_candidates
+from .hardware_adaptation import adapt_candidates
 
 
 class AdvisorEngine:
@@ -13,6 +14,9 @@ class AdvisorEngine:
     def __init__(self, project_dir=None):
 
         self.kb = KnowledgeBase(project_dir)
+        self.project_dir = Path(
+            project_dir or Path(__file__).resolve().parents[1]
+        )
 
         with open(
             self.kb.config_dir / "scoring_policies.json"
@@ -39,7 +43,8 @@ class AdvisorEngine:
         allowed_precisions=None,
         policy="unified",
         top_k=3,
-        gpu_index=0
+        gpu_index=0,
+        custom_weights=None
     ):
 
         if mode not in ["training", "deployment"]:
@@ -60,8 +65,50 @@ class AdvisorEngine:
             policy_key
         ]["priority_weights"]
 
-        if priority not in valid_priorities:
-            raise ValueError("Invalid priority.")
+        if priority == "custom":
+
+            import math
+
+            if policy != "unified":
+                raise ValueError(
+                    "Custom weights require unified scoring."
+                )
+
+            if not isinstance(custom_weights, dict):
+                raise ValueError("Custom weights are required.")
+
+            keys = {"quality", "speed", "memory"}
+
+            if set(custom_weights) != keys:
+                raise ValueError("Invalid custom weight keys.")
+
+            values = {
+                key: float(custom_weights[key])
+                for key in keys
+            }
+
+            if any(
+                not math.isfinite(v) or v < 0
+                for v in values.values()
+            ):
+                raise ValueError("Invalid custom weights.")
+
+            total = sum(values.values())
+
+            if total <= 0 or not math.isfinite(total):
+                raise ValueError("Invalid total weight.")
+
+            active_weights = {
+                key: value / total
+                for key, value in values.items()
+            }
+
+        else:
+
+            if priority not in valid_priorities:
+                raise ValueError("Invalid priority.")
+
+            active_weights = dict(valid_priorities[priority])
 
         if hardware_profile is None:
             hardware_profile = detect_hardware()
@@ -108,6 +155,42 @@ class AdvisorEngine:
             )
 
         candidates = self.kb.get_candidates(mode)
+
+        if policy == "unified":
+
+            candidates = adapt_candidates(
+                candidates,
+                gpu_name,
+                mode,
+                self.project_dir
+            )
+
+            if candidates["prediction_status"].eq(
+                "unknown_hardware"
+            ).all():
+
+                warnings.append(
+                    "Target GPU performance is unknown. "
+                    "Speed scoring uses reference benchmark times."
+                )
+
+                if (
+                    max_training_minutes is not None
+                    or max_latency_ms is not None
+                ):
+                    raise ValueError(
+                        "Target time constraints require a "
+                        "supported GPU performance profile."
+                    )
+
+            elif candidates["prediction_status"].eq(
+                "analytical_estimate"
+            ).any():
+
+                warnings.append(
+                    "Target execution times are uncalibrated "
+                    "analytical estimates, not measured results."
+                )
 
         if (
             mode == "deployment"
@@ -165,9 +248,10 @@ class AdvisorEngine:
             )
 
         response = {
-            "advisor_version": "2.0",
+            "advisor_version": "3.0",
             "mode": mode,
             "priority": priority,
+            "optimization_weights": active_weights,
             "scoring_policy": policy,
             "target_gpu": gpu_name,
             "benchmark_gpu": "NVIDIA Tesla T4",
@@ -213,7 +297,10 @@ class AdvisorEngine:
             priority=priority,
             normalization_reference=self.kb.normalization,
             scoring_policies=self.scoring_policies,
-            policy=policy
+            policy=policy,
+            custom_weights=(
+                active_weights if priority == "custom" else None
+            )
         )
 
         ranked["remaining_vram_gib"] = (

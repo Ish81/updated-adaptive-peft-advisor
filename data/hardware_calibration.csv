@@ -1,0 +1,1 @@
+gpu_name,candidate_id,model,method,mode,precision,physical_batch_size,effective_batch_size,sequence_length,reference_execution_time,predicted_execution_time,measured_execution_time,measured_peak_vram_gib,prediction_error_pct,speedup,measurement_unit,experiment_timestamp

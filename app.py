@@ -5,6 +5,15 @@ from pathlib import Path
 
 from backend import ApplicationBackend
 
+from components.performance_ui import (
+    render_hardware_performance
+)
+
+from components.theme_ui import (
+    apply_modern_style,
+    render_appearance_help
+)
+
 from components.hardware_ui import (
     render_hardware_inputs
 )
@@ -35,11 +44,13 @@ from components.benchmarks_ui import (
 
 
 st.set_page_config(
-    page_title="Adaptive SLM-PEFT Advisor",
-    page_icon="⚙️",
+    page_title="Adaptive PEFT Advisor",
+    page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+apply_modern_style()
 
 
 @st.cache_resource
@@ -53,32 +64,70 @@ def load_backend():
 backend = load_backend()
 
 
-st.title("Adaptive SLM-PEFT Deployment Advisor")
+# --------------------------------------------------
+# Header
+# --------------------------------------------------
 
-st.caption(
-    "Resource-aware model selection, parameter-efficient "
-    "fine-tuning and deployment optimization"
+st.markdown(
+    '<div class="advisor-eyebrow">'
+    'HARDWARE INTELLIGENCE WORKSPACE · V3.0'
+    '</div>',
+    unsafe_allow_html=True
 )
 
-st.info(
-    "Research scope: SST-2 binary sentiment classification. "
-    "Recommendations are based on empirical Tesla T4 benchmarks."
+st.title("Adaptive PEFT Advisor")
+
+st.markdown(
+    '<div class="advisor-subtitle">'
+    'Find the right model, fine-tuning method and '
+    'deployment configuration for your hardware.'
+    '</div>',
+    unsafe_allow_html=True
 )
 
+
+# --------------------------------------------------
+# Catalogue overview
+# --------------------------------------------------
+
+training = backend.candidates("training")
+deployment = backend.candidates("deployment")
 
 c1, c2, c3, c4 = st.columns(4)
 
-c1.metric("Language models", 4)
+c1.metric(
+    "Language models",
+    training["model"].nunique()
+)
 
-c2.metric("Training candidates", 16)
+c2.metric(
+    "Configurations",
+    len(training) + len(deployment)
+)
 
-c3.metric("Deployment candidates", 12)
+c3.metric(
+    "Training profiles",
+    len(training)
+)
 
-c4.metric("PEFT techniques", 3)
+c4.metric(
+    "Deployment profiles",
+    len(deployment)
+)
 
 
-hardware_profile, gpu_index = render_hardware_inputs(
-    backend
+# --------------------------------------------------
+# Sidebar
+# --------------------------------------------------
+
+st.sidebar.title("Advisor workspace")
+
+st.sidebar.caption(
+    "Configure your resources and preferences."
+)
+
+hardware_profile, gpu_index = (
+    render_hardware_inputs(backend)
 )
 
 constraints = render_constraint_inputs(backend)
@@ -106,12 +155,21 @@ generate = st.sidebar.button(
     disabled=not valid
 )
 
+render_appearance_help()
+
+st.sidebar.caption("Adaptive PEFT Advisor · v3.0")
+
+
+# --------------------------------------------------
+# Recommendation generation
+# --------------------------------------------------
+
 if generate:
 
     try:
 
         with st.spinner(
-            "Evaluating feasible configurations..."
+            "Finding your optimal configuration..."
         ):
 
             output = backend.recommend(**request)
@@ -133,70 +191,148 @@ if generate:
         )
 
 
+# --------------------------------------------------
+# Initial dashboard
+# --------------------------------------------------
+
 if "advisor_output" not in st.session_state:
 
-    st.subheader("Configure your target hardware")
+    st.divider()
 
-    st.write(
-        "Choose a hardware profile, recommendation mode "
-        "and optimization priority using the sidebar."
-    )
+    with st.container(border=True):
 
-    st.markdown("#### Selected optimization weights")
+        st.subheader(
+            "Your next configuration starts here"
+        )
+
+        st.write(
+            "Choose your target hardware, select "
+            "fine-tuning or deployment, and customize "
+            "your optimization preferences."
+        )
+
+        c1, c2, c3 = st.columns(3)
+
+        with c1:
+            st.markdown("**01 · Configure**")
+            st.caption(
+                "Set available GPU memory and constraints."
+            )
+
+        with c2:
+            st.markdown("**02 · Optimize**")
+            st.caption(
+                "Prioritize quality, speed or memory."
+            )
+
+        with c3:
+            st.markdown("**03 · Export**")
+            st.caption(
+                "Get configurations and generated code."
+            )
+
+    st.subheader("Optimization profile")
 
     render_priority_weights(
         backend.settings,
-        constraints["priority"]
+        constraints["priority"],
+        constraints["custom_weights"]
     )
+
+    with st.expander("Available fine-tuning methods"):
+
+        methods = sorted(
+            training["method"].unique().tolist()
+        )
+
+        for method in methods:
+
+            count = int(
+                training["method"].eq(method).sum()
+            )
+
+            st.write(
+                f"**{method}** — {count} configurations"
+            )
 
     st.stop()
 
+
+# --------------------------------------------------
+# Prevent stale recommendations
+# --------------------------------------------------
 
 if (
     st.session_state.request_signature
     != request_signature
 ):
 
-    st.warning(
-        "Input settings have changed. Generate a new "
-        "recommendation to update the displayed results."
+    st.session_state.pop(
+        "advisor_output", None
+    )
+
+    st.info(
+        "Your settings have changed. Generate a new "
+        "recommendation to refresh the results."
+    )
+
+    render_priority_weights(
+        backend.settings,
+        constraints["priority"],
+        constraints["custom_weights"]
     )
 
     st.stop()
 
 
 output = st.session_state.advisor_output
-
 response = output["response"]
 
 
+# --------------------------------------------------
+# No feasible configurations
+# --------------------------------------------------
+
 if response["status"] != "success":
 
-    st.warning(
-        response.get(
-            "message",
-            "No feasible configuration found."
+    with st.container(border=True):
+
+        st.subheader(
+            "No matching configuration"
         )
-    )
 
-    st.write(
-        "Try increasing available VRAM, lowering the "
-        "minimum F1 requirement or relaxing execution constraints."
-    )
+        st.warning(
+            response.get(
+                "message",
+                "No feasible configuration found."
+            )
+        )
 
-    st.json(output["explanation"])
+        st.write(
+            "Try increasing available VRAM, "
+            "lowering the minimum F1 requirement "
+            "or relaxing execution constraints."
+        )
 
-    render_rejections(response)
+    with st.expander("Rejection details"):
+
+        render_rejections(response)
 
     render_benchmarks(backend, response)
 
     st.stop()
 
 
+# --------------------------------------------------
+# Results navigation
+# --------------------------------------------------
+
+st.divider()
+
 tabs = st.tabs([
-    "Recommendation",
+    "Overview",
     "Rankings",
-    "PEFT configuration",
+    "Configuration",
     "Generated code",
     "Benchmarks",
     "Explainability"
@@ -207,13 +343,25 @@ with tabs[0]:
 
     render_recommendation(response)
 
+    st.divider()
+
+    render_hardware_performance(
+        response,
+        output.get("configuration")
+    )
+
+    st.divider()
+
     render_alternatives(response)
 
-    st.markdown("#### Optimization weights")
+    st.divider()
+
+    st.subheader("Optimization profile")
 
     render_priority_weights(
         backend.settings,
-        response["priority"]
+        response["priority"],
+        response.get("optimization_weights")
     )
 
 
@@ -243,7 +391,7 @@ with tabs[4]:
 
 with tabs[5]:
 
-    st.subheader("Recommendation explanation")
+    st.subheader("Why this configuration?")
 
     explanation = output["explanation"]
 
@@ -252,10 +400,14 @@ with tabs[5]:
         summary = explanation.get("summary")
 
         if summary:
-
             st.write(summary)
 
-        st.json(explanation)
+        with st.expander(
+            "Detailed explanation",
+            expanded=True
+        ):
+
+            st.json(explanation)
 
     else:
 
@@ -273,11 +425,19 @@ with tabs[5]:
     )
 
 
-with st.expander("Research limitations and warnings"):
+# --------------------------------------------------
+# Methodology and limitations
+# --------------------------------------------------
 
-    for warning in response.get("warnings", []):
+with st.expander(
+    "Benchmark methodology and limitations"
+):
 
-        st.warning(warning)
+    st.write(
+        "The advisor ranks configurations using "
+        "measured SST-2 sentiment classification "
+        "benchmarks collected on NVIDIA Tesla T4."
+    )
 
     st.write(
         "GPU memory estimates are not guarantees. "
@@ -285,9 +445,14 @@ with st.expander("Research limitations and warnings"):
         "GPU execution remain subject to validation."
     )
 
+    for warning in response.get("warnings", []):
+
+        st.caption(warning)
+
+
 st.divider()
 
 st.caption(
-    "Adaptive SLM-PEFT Advisor | "
-    "Empirical resource-aware recommendation system"
+    "Adaptive PEFT Advisor v3.0 · "
+    "Resource-aware model optimization"
 )
